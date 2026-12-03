@@ -16,6 +16,8 @@ import {
   Keyboard,
 } from 'react-native';
 
+import type { ServiceRequest } from './OffersScreen';
+import BottomNav from './componentes/BottomNav';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
@@ -23,9 +25,15 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 
 type HomeProps = {
   name: string;
+  onPublish: (request: ServiceRequest) => void;
+  onBack: () => void;
 };
 
-export default function HomeScreen({ name }: HomeProps) {
+export default function HomeScreen({
+  name,
+  onPublish,
+  onBack,
+}: HomeProps) {
 
   const [description, setDescription] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
@@ -90,16 +98,13 @@ export default function HomeScreen({ name }: HomeProps) {
 
     Keyboard.dismiss();
 
-    Alert.alert(
-      '¡Solicitud registrada!',
-      `Oficio: ${service}\nDirección: ${address}\n` +
-      `Horario: ${
-        timing === 'urgent'
-          ? 'Urgente'
-          : date.toLocaleString('es-MX')
-      }\n\nSolicitud de demostración creada correctamente.`,
-      [{ text: 'Aceptar' }]
-    );
+    onPublish({
+      description: description.trim(),
+      service: service,
+      timing: timing === 'urgent'
+        ? 'HOY'
+        : date.toLocaleDateString('es-MX'),
+    });
   };
 
   return (
@@ -111,7 +116,10 @@ export default function HomeScreen({ name }: HomeProps) {
         resizeMode="cover"
       />
 
-      <SafeAreaView style={styles.safeArea}>
+      <SafeAreaView
+        style={styles.safeArea}
+        edges={['top', 'left', 'right']}
+      >
 
         <KeyboardAvoidingView
           style={{ flex: 1 }}
@@ -126,8 +134,24 @@ export default function HomeScreen({ name }: HomeProps) {
 
             <View style={styles.header}>
 
-              <Text style={styles.brand}>kinsu</Text>
+<View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
 
+  <TouchableOpacity
+    onPress={onBack}
+    activeOpacity={0.7}
+    accessibilityLabel="Regresar"
+    hitSlop={10}
+  >
+    <Ionicons
+      name="arrow-back"
+      size={26}
+      color="#F2F2F2"
+    />
+  </TouchableOpacity>
+
+  <Text style={styles.brand}>kinsu</Text>
+
+</View>
               <Image
                 source={require('../../assets/images/logo.png')}
                 style={styles.logo}
@@ -162,7 +186,7 @@ export default function HomeScreen({ name }: HomeProps) {
                 style={[
                   styles.tile,
                   styles.descriptionTile,
-                  description.trim() && styles.filledTile,
+                  description.trim().length > 0 && styles.filledTile,
                 ]}
               >
 
@@ -354,6 +378,7 @@ export default function HomeScreen({ name }: HomeProps) {
                     timing === 'scheduled' && styles.activeTiming,
                   ]}
                   onPress={() => {
+
                     Keyboard.dismiss();
 
                     if (date.getTime() <= Date.now()) {
@@ -429,6 +454,8 @@ export default function HomeScreen({ name }: HomeProps) {
 
       </SafeAreaView>
 
+      <BottomNav activeTab="home" />
+
       <Modal
         visible={showDatePicker}
         transparent
@@ -465,6 +492,7 @@ export default function HomeScreen({ name }: HomeProps) {
             <TouchableOpacity
               style={styles.confirmButton}
               onPress={() => {
+
                 if (date.getTime() <= Date.now()) {
                   Alert.alert('Selecciona una fecha futura');
                   return;
