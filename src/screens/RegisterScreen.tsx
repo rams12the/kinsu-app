@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LegalLinks from './componentes/LegalLinks';
 
 type RegisterProps = {
   onBack: () => void;

@@ -1,24 +1,24 @@
-
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
-  Alert,
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-type Tab = 'home' | 'activity' | 'profile';
+export type Tab = 'home' | 'activity' | 'profile';
 
-type BottomNavProps = {
+type Props = {
   activeTab?: Tab;
+  onTab: (tab: Tab) => void;
 };
 
 export default function BottomNav({
   activeTab = 'home',
-}: BottomNavProps) {
+  onTab,
+}: Props) {
 
   const tabs = [
     {
@@ -48,29 +48,22 @@ export default function BottomNav({
 
         {tabs.map(tab => {
 
-          const isActive = activeTab === tab.id;
-
-          const color = isActive
-            ? '#F2F2F2'
-            : '#8E8E8E';
+          const color =
+            activeTab === tab.id
+              ? '#F2F2F2'
+              : '#8E8E8E';
 
           return (
             <TouchableOpacity
               key={tab.id}
               style={styles.tab}
               activeOpacity={0.7}
-              disabled={isActive}
-              onPress={() => {
-                Alert.alert(
-                  'Próximamente',
-                  'Esta sección estará disponible en una próxima versión.'
-                );
-              }}
+              onPress={() => onTab(tab.id)}
             >
 
               <Ionicons
                 name={tab.icon}
-                size={19}
+                size={21}
                 color={color}
               />
 
@@ -89,14 +82,12 @@ export default function BottomNav({
 }
 
 const styles = StyleSheet.create({
-
   container: {
     backgroundColor: '#0F0F0F',
   },
 
   navigation: {
     flexDirection: 'row',
-    alignItems: 'center',
     height: 54,
   },
 
@@ -105,13 +96,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
-    height: '100%',
   },
 
   label: {
     fontFamily: 'Inter_400Regular',
     fontSize: 10,
-    letterSpacing: 1,
+    letterSpacing: 0.8,
   },
-
 });
